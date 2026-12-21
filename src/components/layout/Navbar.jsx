@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Download, Menu, X } from 'lucide-react';
 import { navLinks, profile } from '../../data/portfolioData';
@@ -98,43 +99,46 @@ export default function Navbar() {
         </div>
       </nav>
 
-      {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-50 bg-[var(--bg)] border-t border-[var(--border)] flex flex-col p-6 gap-2 overflow-y-auto">
-          {navLinks.map((link) => (
-            <NavLink
-              key={link.to}
-              to={link.to}
-              end={link.to === '/'}
-              className={({ isActive }) =>
-                `px-4 py-3.5 rounded-xl text-base font-semibold transition-colors border ${
-                  isActive
-                    ? 'badge-accent'
-                    : 'border-transparent text-[var(--text)] hover:bg-[var(--surface)] hover:border-[var(--border)]'
-                }`
-              }
-            >
-              {link.label}
-            </NavLink>
-          ))}
+      {/* Mobile Drawer (portaled outside sticky backdrop-blur header) */}
+      {mobileOpen &&
+        typeof document !== 'undefined' &&
+        createPortal(
+          <div className="md:hidden fixed inset-x-0 top-16 bottom-0 z-[90] bg-[var(--bg)] border-t border-[var(--border)] flex flex-col p-6 gap-2 overflow-y-auto">
+            {navLinks.map((link) => (
+              <NavLink
+                key={link.to}
+                to={link.to}
+                end={link.to === '/'}
+                className={({ isActive }) =>
+                  `px-4 py-3.5 rounded-xl text-base font-semibold transition-colors border ${
+                    isActive
+                      ? 'badge-accent'
+                      : 'border-transparent text-[var(--text)] hover:bg-[var(--surface)] hover:border-[var(--border)]'
+                  }`
+                }
+              >
+                {link.label}
+              </NavLink>
+            ))}
 
-          <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-col gap-3">
-            <a
-              href={profile.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              download={profile.resumeFileName}
-              className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent font-semibold text-sm transition-colors"
-            >
-              <Download className="w-4 h-4" />
-              Download Resume
-            </a>
-            <p className="text-center text-xs text-[var(--text-subtle)] font-mono">
-              {profile.shortLocation}
-            </p>
-          </div>
-        </div>
-      )}
+            <div className="mt-4 pt-4 border-t border-[var(--border)] flex flex-col gap-3">
+              <a
+                href={profile.resumeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                download={profile.resumeFileName}
+                className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-accent font-semibold text-sm transition-colors"
+              >
+                <Download className="w-4 h-4" />
+                Download Resume
+              </a>
+              <p className="text-center text-xs text-[var(--text-subtle)] font-mono">
+                {profile.shortLocation}
+              </p>
+            </div>
+          </div>,
+          document.body
+        )}
     </header>
   );
 }

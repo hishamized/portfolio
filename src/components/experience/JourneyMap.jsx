@@ -16,8 +16,9 @@ export default function JourneyMap({
   showControls = true,
   defaultExpanded = false,
 }) {
-  const [selected, setSelected] = useState(null);
+  const [selectedIndex, setSelectedIndex] = useState(null);
   const [expandedAll, setExpandedAll] = useState(defaultExpanded);
+  const selected = selectedIndex !== null ? items[selectedIndex] : null;
 
   return (
     <div className="space-y-8">
@@ -112,15 +113,15 @@ export default function JourneyMap({
                   <article
                     role="button"
                     tabIndex={0}
-                    onClick={() => setSelected(exp)}
+                    onClick={() => setSelectedIndex(index)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
-                        setSelected(exp);
+                        setSelectedIndex(index);
                       }
                     }}
                     aria-label={`View details for ${exp.role} at ${exp.company}`}
-                    className={`surface-card surface-card-interactive rounded-2xl p-6 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+                    className={`group surface-card surface-card-interactive rounded-2xl p-6 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
                       isLeft ? 'md:text-right' : 'md:text-left'
                     }`}
                   >
@@ -208,12 +209,12 @@ export default function JourneyMap({
 
                     {/* Action hint */}
                     <div
-                      className={`mt-4 pt-3 border-t border-[var(--border)] inline-flex items-center gap-1 text-xs font-semibold text-accent uppercase tracking-wide w-full ${
+                      className={`mt-4 pt-3 border-t border-[var(--border)] flex items-center gap-1 text-xs font-semibold text-accent uppercase tracking-wide ${
                         isLeft ? 'md:justify-end' : 'md:justify-start'
                       }`}
                     >
-                      View Responsibilities
-                      <ChevronRight className="w-3.5 h-3.5" />
+                      <span>View Responsibilities</span>
+                      <ChevronRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
                     </div>
                   </article>
                 </div>
@@ -232,7 +233,21 @@ export default function JourneyMap({
       </div>
 
       {/* Modal for Detailed Responsibilities */}
-      <ExperienceModal experience={selected} onClose={() => setSelected(null)} />
+      <ExperienceModal
+        experience={selected}
+        onClose={() => setSelectedIndex(null)}
+        hasPrev={selectedIndex !== null && selectedIndex > 0}
+        hasNext={selectedIndex !== null && selectedIndex < items.length - 1}
+        onPrev={() => setSelectedIndex((prev) => (prev !== null && prev > 0 ? prev - 1 : prev))}
+        onNext={() =>
+          setSelectedIndex((prev) =>
+            prev !== null && prev < items.length - 1 ? prev + 1 : prev
+          )
+        }
+        positionLabel={
+          selectedIndex !== null ? `${selectedIndex + 1} of ${items.length}` : undefined
+        }
+      />
     </div>
   );
 }
